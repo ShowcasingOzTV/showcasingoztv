@@ -15,11 +15,11 @@ gtag('config', 'G-RB6N742VZW');
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 
 <title>Filming Map | ShowcasingOz TV – Discover Our Australian Travel Itinerary</title>
-<meta name="description" content="Explore the ShowcasingOz TV filming map to see each Australian town we visit and film. Discover dates and our 2026 travel route across Australia." />
+<meta name="description" content="Explore the ShowcasingOz TV filming map to discover the planned destinations and routes for our Australian travel production." />
 <meta name="keywords" content="ShowcasingOz TV, filming map, Australian travel series, travel itinerary, TV filming locations, Australia travel, regional tourism" />
 
 <meta property="og:title" content="ShowcasingOz TV Filming Map" />
-<meta property="og:description" content="Interactive filming map showing each town visited by ShowcasingOz TV during our 2026 series." />
+<meta property="og:description" content="Interactive filming map showing the planned destinations and routes for ShowcasingOz TV." />
 <meta property="og:image" content="https://showcasingoztv.com.au/images/og-image-map.jpg" />
 <meta property="og:url" content="https://showcasingoztv.com.au/filming-map.html" />
 
@@ -178,7 +178,7 @@ footer p[style] {
   "@type": "WebPage",
   "name": "ShowcasingOz TV Filming Map",
   "url": "https://showcasingoztv.com.au/filming-map.html",
-  "description": "Live filming map showing each town visited by ShowcasingOz TV during the 2026 series.",
+  "description": "Interactive filming map showing the planned destinations and routes for ShowcasingOz TV.",
   "publisher": {
     "@type": "Organization",
     "name": "ShowcasingOz TV",
@@ -222,7 +222,7 @@ if (menuBtn) menuBtn.addEventListener("click", () => menu.classList.toggle("acti
 
 <div class="hero">
   <h1>ShowcasingOz TV Filming Map</h1>
-  <p>Live itinerary displayed using our Season 1 filming schedule in Google Sheets. Click pins for date ranges.</p>
+  <p>Explore our planned filming routes for Seasons 1 and 2. Click pins to view destinations. Filming dates will be announced when confirmed.</p>
 </div>
 
 <div id="filming-map-controls" style="text-align:center; padding:12px 10px; background:#fff; border-bottom:1px solid #ddd;">
@@ -271,12 +271,11 @@ if (menuBtn) menuBtn.addEventListener("click", () => menu.classList.toggle("acti
 <div class="container">
   <p class="note" id="status">Loading itinerary from Google Sheets...</p>
 
-  <h2>Planned Filming Schedule</h2>
+  <h2>Planned Filming Locations</h2>
 
   <table id="itinerary-table">
     <thead>
       <tr>
-        <th>Date Range</th>
         <th>Town</th>
       </tr>
     </thead>
@@ -346,6 +345,12 @@ function parseCSV(text) {
   });
 }
 
+/*
+  Dates remain internal to preserve the existing sorting,
+  season grouping and public-entry filtering.
+  They are not displayed in the table or map popups.
+*/
+
 function parseAUDate(dateStr) {
   if (!dateStr) return null;
 
@@ -402,16 +407,15 @@ function populateTable(ranges, seasonNumber) {
 
   if (heading) {
     heading.innerText =
-      `Planned Filming Schedule — Season ${seasonNumber}`;
+      `Planned Filming Locations — Season ${seasonNumber}`;
   }
 
   ranges.forEach(r => {
     const tr = document.createElement("tr");
 
-    tr.innerHTML = `
-      <td>${r.start} → ${r.end}</td>
-      <td>${r.town}</td>
-    `;
+    const td = document.createElement("td");
+    td.textContent = r.town;
+    tr.appendChild(td);
 
     tbody.appendChild(tr);
   });
@@ -692,30 +696,17 @@ function getMarkerRangeForTown(town, season) {
 
 
 function createMarker(town, coords, season) {
-  const range =
-    getMarkerRangeForTown(town, season);
+  const popupContent = document.createElement("div");
+  popupContent.className = "popup-content";
 
-  let popupHtml;
-
-  if (range) {
-    popupHtml = `
-      <div class="popup-content">
-        <strong>${town}</strong><br>
-        <span>${range.start} → ${range.end}</span>
-      </div>
-    `;
-  } else {
-    popupHtml = `
-      <div class="popup-content">
-        <strong>${town}</strong>
-      </div>
-    `;
-  }
+  const townLabel = document.createElement("strong");
+  townLabel.textContent = town;
+  popupContent.appendChild(townLabel);
 
   const marker =
     L.marker(coords)
       .addTo(map)
-      .bindPopup(popupHtml);
+      .bindPopup(popupContent);
 
   activeMarkers.push(marker);
 }
@@ -1288,8 +1279,9 @@ document.addEventListener(
 
     <p style="margin:0;">
       <strong>Schedule changes:</strong>
-      All filming dates, destinations and routes shown are indicative and
-      subject to change at any time without notice. Changes may be necessary
+      The destinations and routes shown are indicative and subject to change.
+      Filming dates will be announced once production arrangements are confirmed.
+      Changes may be necessary
       due to weather, road conditions or closures, vehicle or equipment issues,
       attraction or accommodation availability, production requirements,
       unforeseen delays, safety considerations or other circumstances affecting
